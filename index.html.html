@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>智慧搜尋網</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1950&q=80') center/cover fixed;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      margin-top: 60px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 4px #000;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.1);
+      padding: 10px 20px;
+      border-radius: 50px;
+      backdrop-filter: blur(8px);
+    }
+    .search-box input {
+      width: 300px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 1.1rem;
+      outline: none;
+      padding: 10px;
+    }
+    .search-box button {
+      background: #00f0ff;
+      color: #000;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+    .search-box button:hover {
+      background: #00c9e2;
+    }
+    #results {
+      margin-top: 40px;
+      max-width: 900px;
+      width: 100%;
+      padding: 0 20px;
+    }
+    .item {
+      background: rgba(0,0,0,0.5);
+      border-radius: 15px;
+      display: flex;
+      gap: 15px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .item img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .item-content h3 {
+      margin: 0 0 10px;
+    }
+    .item-content p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .item-content small {
+      color: #ccc;
+    }
+    .background-toggle {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      background: #000000aa;
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <button class="background-toggle" onclick="cycleBackground()">切換背景</button>
+
+  <header>
+    <h1>智慧搜尋網</h1>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="輸入關鍵字..." onkeydown="handleKey(event)" />
+      <button onclick="searchData()">搜尋</button>
+      <button onclick="startVoice()">🎤</button>
+    </div>
+  </header>
+
+  <div id="results"></div>
+
+  <script>
+    const data = [
+      { name: "火影忍者", info: "經典忍者動漫", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/9/94/NarutoCoverTankobon1.jpg" },
+      { name: "鬼滅之刃", info: "炭治郎和妹妹的故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3a/Kimetsu_no_Yaiba_Volume_1.png" },
+      // ...可擴充到 1000 筆
+    ];
+
+    const fallbackImage = "https://via.placeholder.com/120x120?text=No+Image";
+    const searchInput = document.getElementById("searchInput");
+    const resultsDiv = document.getElementById("results");
+
+    function searchData() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      resultsDiv.innerHTML = "";
+
+      if (!keyword) {
+        resultsDiv.innerHTML = "<p style='color:white;'>請輸入關鍵字。</p>";
+        return;
+      }
+
+      const filtered = data.filter(item =>
+        item.name.toLowerCase().includes(keyword) ||
+        item.info.toLowerCase().includes(keyword) ||
+        item.category.toLowerCase().includes(keyword)
+      );
+
+      if (filtered.length === 0) {
+        resultsDiv.innerHTML = "<p style='color:white;'>找不到結果。</p>";
+        return;
+      }
+
+      filtered.forEach(item => {
+        const itemDiv = document.createElement("div");
+        itemDiv.className = "item";
+
+        const img = document.createElement("img");
+        img.src = item.image;
+        img.onerror = () => img.src = fallbackImage;
+
+        const content = document.createElement("div");
+        content.className = "item-content";
+        content.innerHTML = `<h3>${item.name}</h3><p>${item.info}</p><small>分類：${item.category}</small>`;
+
+        itemDiv.appendChild(img);
+        itemDiv.appendChild(content);
+        resultsDiv.appendChild(itemDiv);
+      });
+    }
+
+    function handleKey(e) {
+      if (e.key === "Enter") {
+        searchData();
+      }
+    }
+
+    function startVoice() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("此瀏覽器不支援語音辨識");
+        return;
+      }
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = "zh-TW";
+      recognition.start();
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        searchInput.value = transcript;
+        searchData();
+      };
+    }
+
+    // 背景切換功能
+    const backgrounds = [
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1950&q=80",
+      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1950&q=80",
+      "https://images.unsplash.com/photo-1526045612212-70caf35c14df?auto=format&fit=crop&w=1950&q=80",
+      "https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d?auto=format&fit=crop&w=1950&q=80",
+      "https://images.unsplash.com/photo-1535905748047-14b2415c3b89?auto=format&fit=crop&w=1950&q=80"
+    ];
+    let currentBg = 0;
+    function cycleBackground() {
+      currentBg = (currentBg + 1) % backgrounds.length;
+      document.body.style.background = `url('${backgrounds[currentBg]}') center/cover fixed`;
+    }
+  </script>
+</body>
+</html>
